@@ -121,17 +121,31 @@ test("getSyllabus sends an authenticated GET and returns the syllabus", () => {
 })
 
 test("getSyllabusAsTable formats the syllabus as an HTML table", () => {
-  const { context, requests } = createSyllabusContext()
+  const syllabus = {
+    ...expectedSyllabus,
+    training: [
+      { training: "KATA", junior: "First\nSecond\nThird", senior: "Plain" },
+      { training: "KIHON", junior: "Plain", senior: "First\r\nSecond" },
+      { training: "KUMITE", junior: "Literal\\ntext", senior: "First\n\nLast" },
+    ],
+  }
+  const { context, requests } = createSyllabusContext({
+    body: JSON.stringify(syllabus),
+  })
   const table = vm.runInContext("getSyllabusAsTable(2026, 12)", context)
 
   assert.equal(typeof table, "string")
   assert.ok(table.includes("<th>Training</th>"))
   assert.ok(table.includes("<th>Junior</th>"))
   assert.ok(table.includes("<th>Senior</th>"))
-  for (const row of expectedSyllabus.training) {
+  for (const [training, junior, senior] of [
+    ["KATA", "First<br />Second<br />Third", "Plain"],
+    ["KIHON", "Plain", "First<br />Second"],
+    ["KUMITE", "Literal\\ntext", "First<br /><br />Last"],
+  ]) {
     assert.ok(
       table.includes(
-        `<td>${row.training}</td>\n      <td>${row.junior}</td>\n      <td>${row.senior}</td>`,
+        `<td>${training}</td>\n      <td>${junior}</td>\n      <td>${senior}</td>`,
       ),
     )
   }

@@ -123,8 +123,8 @@ function getSyllabusAsTable(year, month) {
         (row) => `
     <tr>
       <td>${row.training}</td>
-      <td>${row.junior}</td>
-      <td>${row.senior}</td>
+      <td>${row.junior.replace(/\r?\n/g, "<br />")}</td>
+      <td>${row.senior.replace(/\r?\n/g, "<br />")}</td>
     </tr>
     `,
       )
